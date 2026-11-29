@@ -116,7 +116,7 @@ const sfetch=n=>fetch(n+".bin",{cache:"no-store"}).then(r=>r.arrayBuffer()).then
 </script>
 <script>
 const SEASONS=[["winter","冬"],["spring","春"],["summer","夏"],["autumn","秋"]];
-const YEAR=2025,YEARS=[2024,2025,2026],ROOT=YEAR===2026?"./":"../";
+const YEAR=2025,YEARS=[2024,2025,2026],ROOT=YEAR===2026?"./":"../",SFX=YEAR===2026?"":String(YEAR);
 const yearUrl=(y,s)=>(YEAR===2026?"":"../")+(y===2026?"":y+"/")+"#"+s;
 document.addEventListener("DOMContentLoaded",()=>{const n=document.getElementById("yearnav");if(!n)return;n.innerHTML="ほかの年のページ："+YEARS.map(y=>y===YEAR?`<b>${y}年（表示中）</b>`:`<a href=\"${yearUrl(y,"winter")}\">${y}年</a>`).join("")});
 const KEY=YEAR===2026?"anime2026_picks":"anime"+YEAR+"_picks";
@@ -199,7 +199,7 @@ $("pn").addEventListener("click",e=>{const t=e.target;
 $("chk").onclick=()=>showCheck();
 const FORM="https://docs.google.com/forms/d/e/1FAIpQLScwqZ7wMXa7DydWLKGUSJGjvMHoaxR79GHPiMODxIxRGJedtw/viewform";
 let NAME="";try{NAME=localStorage.getItem("anime2026_name")||""}catch(e){}
-const formUrl=t=>FORM+"?usp=pp_url&entry.1023418956="+encodeURIComponent(("名前："+(NAME.trim()||"匿名")+"\n"+t).slice(0,1800));
+const formUrl=t=>FORM+"?usp=pp_url&entry.1023418956="+encodeURIComponent(("名前："+(NAME.trim()||"匿名")+"\n"+(SFX?"年："+YEAR+"\n":"")+t).slice(0,1800));
 document.addEventListener("input",e=>{if(e.target.classList&&e.target.classList.contains("nm")){NAME=e.target.value;try{localStorage.setItem("anime2026_name",NAME)}catch(x){}}});
 const refreshForms=()=>document.querySelectorAll("a[data-form]").forEach(a=>{let t=a.dataset.form;if(a.id==="buglink"&&$("bugtxt"))t+=$("bugtxt").value;a.href=formUrl(t)});
 document.addEventListener("input",e=>{if(e.target.id==="bugtxt"||(e.target.classList&&e.target.classList.contains("nm")))refreshForms()});
@@ -235,7 +235,7 @@ function editRec(nm){const P=RP.find(x=>x.name===nm);if(!P)return;const want=new
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".edrec");if(b)editRec(b.dataset.nm)});
 
 const SCORE_CFG={u:"",k:""};
-const GS_CSV="https://docs.google.com/spreadsheets/d/1RusP4cVut8MQb7BgGchESjuMcrM8G_0fmGorYyosMvA/gviz/tq?tqx=out:csv&headers=1&sheet="+encodeURIComponent("採点");
+const GS_CSV="https://docs.google.com/spreadsheets/d/1RusP4cVut8MQb7BgGchESjuMcrM8G_0fmGorYyosMvA/gviz/tq?tqx=out:csv&headers=1&sheet="+encodeURIComponent("採点"+SFX);
 let GSV={},GSD=false;
 const gsName=()=>NAME.trim();
 function gsInit(){const g=$("gs");if(!g)return;if(typeof DATA!=="undefined"&&DATA&&DATA._score)Object.assign(SCORE_CFG,DATA._score);
@@ -246,7 +246,7 @@ function gsLoad(){const nm=gsName(),m=$("gsmsg");if(!nm){m.textContent="名前�
   m.textContent="読み込み中…";
   fetch(GS_CSV+"&_="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const R=parseCSV(t),c=(R[0]||[]).indexOf(nm,12);GSV={};
     const L=R.slice(3).filter(r=>r[5]).map(r=>({se:r[2]||"その他",s:r[5],v:c>=12?(r[c]||""):"",w:r[3]||"",a:+r[0]||0,b:+r[1]||0,av:r[7],n:r[9]}));
-    L.forEach(x=>{if(x.v!=="")GSV[x.s]=x.v});
+    if(SFX&&L.length){const W=seMap();if(L.filter(x=>nz(String(x.s).replace(/【[^】]*】/g,"")) in W).length<L.length/2)L.length=0}L.forEach(x=>{if(x.v!=="")GSV[x.s]=x.v});
     const p2=x=>String(x).padStart(2,"0"),nw=new Date();m.textContent=L.length+"曲・スプレッドシートの内容（"+p2(nw.getHours())+":"+p2(nw.getMinutes())+" 時点）";GSD=false;
     const ai=L.map(x=>x.se).lastIndexOf("秋"),rkAt=ai>=0?ai:L.length-1;
     $("gsl").innerHTML=L.length?'<ol class="vt">'+L.map((x,i)=>(i===0||L[i-1].se!==x.se?`</ol><h3 class="vse">${esc(x.se)}</h3><ol class="vt">`:"")+`<li class="${x.v!==""?"on":""}">${gsT(x)}<select data-gs="${esc(x.s)}"><option value="">未採点</option>${[10,9,8,7,6,5,4,3,2,1,0].map(n=>`<option${String(n)===String(x.v)?" selected":""}>${n}</option>`).join("")}</select></li>`+(i===rkAt?'</ol>'+gsRank(L)+'<ol class="vt">':"")).join("")+'</ol>':'<p class="none">採点表にまだ曲がありません。</p>';
@@ -261,7 +261,7 @@ function gsRank(L){const f=x=>x?(Math.round(+x*100)/100).toFixed(2):"-",row=(k,x
   return '<h2 class="sec">ランキング（採点表より）</h2>'+(se||all.length?se+(all.length?'<h3 class="vse">全体 TOP10</h3><ol class="rk">'+all.map(x=>row(x.a,x)).join("")+'</ol>':""):'<p class="none">まだ採点がありません。</p>')}
 let GSQ=Promise.resolve(),GSN=0;
 function gsPut(t,v){const m=$("gsmsg");GSN++;GSD=true;m.textContent="保存中…";
-  GSQ=GSQ.then(()=>fetch(SCORE_CFG.u,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({k:SCORE_CFG.k,name:gsName(),sc:{[t]:v}})}).then(()=>true,()=>false)).then(ok=>{GSN--;if(!ok){m.textContent="保存できませんでした。通信を確認してください";return}if(!GSN){GSD=false;m.textContent="✓ 保存しました"}})}
+  GSQ=GSQ.then(()=>fetch(SCORE_CFG.u,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({k:SCORE_CFG.k,y:YEAR,name:gsName(),sc:{[t]:v}})}).then(()=>true,()=>false)).then(ok=>{GSN--;if(!ok){m.textContent="保存できませんでした。通信を確認してください";return}if(!GSN){GSD=false;m.textContent="✓ 保存しました"}})}
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.gs!=null){e.target.closest("li").className=e.target.value!==""?"on":"";gsPut(e.target.dataset.gs,e.target.value)}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!GSD&&$("gsl")&&SCORE_CFG.u)gsLoad()});setInterval(()=>{if(!document.hidden&&!GSD&&$("gsl")&&SCORE_CFG.u)gsLoad()},60000);
 
@@ -271,7 +271,7 @@ function parseCSV(t){const R=[];let row=[],f="",q=false;for(let i=0;i<t.length;i
 const tsk=s=>(String(s).match(/\d+/g)||[]).map(Number);
 const later=(a,b)=>{for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]||0,y=b[i]||0;if(x!==y)return x>y}return false};
 function seMap(){const M={};[["winter","冬"],["spring","春"],["summer","夏"],["autumn","秋"]].forEach(([k,se])=>(DATA&&DATA[k+YEAR]||[]).forEach(e=>e.s.forEach(s=>{const n=nz(String(s[1]).replace(/【[^】]*】/g,""));if(n&&!(n in M))M[n]=se})));return M}
-const RECS_SHEET="https://docs.google.com/spreadsheets/d/1RusP4cVut8MQb7BgGchESjuMcrM8G_0fmGorYyosMvA/gviz/tq?tqx=out:csv&sheet="+encodeURIComponent("推薦一覧");
+const RECS_SHEET="https://docs.google.com/spreadsheets/d/1RusP4cVut8MQb7BgGchESjuMcrM8G_0fmGorYyosMvA/gviz/tq?tqx=out:csv&sheet="+encodeURIComponent("推薦一覧"+SFX);
 function loadRecs(){return fetch(RECS_SHEET+"&_="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
   const R=parseCSV(t);if(!R.length||R[0][0]!=="季節")throw 0;const ranking=[],by=new Map();let upd="";
   R.slice(1).forEach(r=>{if(/^最終更新/.test(r[0]||"")){upd=r[0].replace(/^最終更新：/,"");return}if(!r[1])return;
@@ -282,7 +282,7 @@ function loadRecs(){return fetch(RECS_SHEET+"&_="+Date.now(),{cache:"no-store"})
 function loadRecsCSV(){return fetch(RESP_CSV+"&_="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{
   const rows=parseCSV(t).slice(1);let posts=[];
   rows.forEach(r=>{if(r.length<2||!later(tsk(r[0]),RECS_CUTOFF))return;let L=r[1].replace(/\r/g,"").split("\n").map(x=>x.trim());let name="匿名";
-    if(L[0]&&L[0].startsWith("名前：")){name=L[0].slice(3).trim()||"匿名";L=L.slice(1)}
+    if(L[0]&&L[0].startsWith("名前：")){name=L[0].slice(3).trim()||"匿名";L=L.slice(1)}let y="2026";if(L[0]&&L[0].startsWith("年：")){y=L[0].slice(2).trim();L=L.slice(1)}if(y!==String(YEAR))return;
     if(!["【推薦する曲】","【好きな曲】","【チェックした曲】"].includes(L[0])||RECS_EXCLUDE.includes(name))return;
     const songs=L.slice(1).filter(Boolean);if(name!=="匿名")posts=posts.filter(p=>p.name!==name);posts.push({date:r[0],name,songs})});
   const M=seMap(),cnt=new Map();posts.forEach(p=>[...new Set(p.songs)].forEach(s=>cnt.set(s,(cnt.get(s)||0)+1)));
@@ -365,9 +365,9 @@ count();
 
 </html>
 <script>
-loadRecs=()=>Promise.resolve(DATA._recs);
-gsInit=function(){const g=$("gs");if(!g)return;const P=DATA._past||{names:[],songs:[]};
-  if(!P.songs.length){g.innerHTML='<p class="none">この年の採点データはありません。</p>';return}
+const gsLive=gsInit;
+gsInit=function(){gsLive();const P=DATA._past||{names:[],songs:[]};if(!P.songs.length||!$("gs")||$("pastres"))return;
+  $("gs").previousElementSibling.insertAdjacentHTML("beforebegin",'<h2 class="sec">'+YEAR+'年の採点結果（確定）</h2><div id="pastres"></div>');const g=$("pastres");
   const WK={};["winter","spring","summer","autumn"].forEach(k=>(DATA[k+YEAR]||[]).forEach(m=>m.s.forEach(z=>{const n=nz(String(z[1]).replace(/【[^】]*】/g,""));if(!WK[n])WK[n]=m.t.replace(/^【映画】/,"")})));
   const me=NAME.trim(),L=P.songs.map(x=>({se:x.se,s:x.s,w:WK[nz(x.s)]||"",a:x.a,b:x.b,av:x.av,n:x.n,v:me in x.sc?x.sc[me]:""}));const ai=L.map(x=>x.se).lastIndexOf("秋"),rk=ai>=0?ai:L.length-1;
   g.innerHTML='<p class="lead">'+YEAR+'年の採点結果です（採点者 '+P.names.length+'人：'+P.names.map(esc).join("、")+'）。'+(P.names.includes(me)?esc(me)+' さんの点を表示しています。':'')+'</p>'+
