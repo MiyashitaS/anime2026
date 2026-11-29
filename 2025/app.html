@@ -116,7 +116,7 @@ const sfetch=n=>fetch(n+".bin",{cache:"no-store"}).then(r=>r.arrayBuffer()).then
 </script>
 <script>
 const SEASONS=[["winter","冬"],["spring","春"],["summer","夏"],["autumn","秋"]];
-const YEAR=2025,YEARS=[2024,2025,2026],ROOT=YEAR===2026?"./":"../",SFX=YEAR===2026?"":String(YEAR);
+const YEAR=2025,YEARS=[2024,2025,2026],ROOT=YEAR===2026?"./":"../",SFX=String(YEAR);
 const yearUrl=(y,s)=>(YEAR===2026?"":"../")+(y===2026?"":y+"/")+"#"+s;
 document.addEventListener("DOMContentLoaded",()=>{const n=document.getElementById("yearnav");if(!n)return;n.innerHTML="ほかの年のページ："+YEARS.map(y=>y===YEAR?`<b>${y}年（表示中）</b>`:`<a href=\"${yearUrl(y,"winter")}\">${y}年</a>`).join("")});
 const KEY=YEAR===2026?"anime2026_picks":"anime"+YEAR+"_picks";
@@ -365,6 +365,10 @@ count();
 
 </html>
 <script>
+const loadRecsLive=loadRecs;  // その年の当時の推薦（DATA._recs）＋ページから新しく送られた推薦
+loadRecs=()=>loadRecsLive().catch(()=>({updated:"-",ranking:[],posts:[]})).then(d=>{const P=DATA._recs||{ranking:[],posts:[]};if(!P.ranking.length)return d;
+  const m=new Map(d.ranking.map(x=>[nz(x.s),x]));P.ranking.forEach(x=>{const k=nz(x.s),y=m.get(k);if(y)y.n+=x.n;else{const z=Object.assign({},x);d.ranking.push(z);m.set(k,z)}});
+  d.ranking.sort((a,b)=>b.n-a.n);d.posts=d.posts.concat(P.posts.map(p=>Object.assign({},p,{date:YEAR+"年（当時の推薦）"})));return d});
 const gsLive=gsInit;
 gsInit=function(){gsLive();const P=DATA._past||{names:[],songs:[]};if(!P.songs.length||!$("gs")||$("pastres"))return;
   $("gs").previousElementSibling.insertAdjacentHTML("beforebegin",'<h2 class="sec">'+YEAR+'年の採点結果（確定）</h2><div id="pastres"></div>');const g=$("pastres");
