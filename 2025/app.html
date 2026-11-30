@@ -369,11 +369,4 @@ const loadRecsLive=loadRecs;  // その年の当時の推薦（DATA._recs）＋�
 loadRecs=()=>loadRecsLive().catch(()=>({updated:"-",ranking:[],posts:[]})).then(d=>{const P=DATA._recs||{ranking:[],posts:[]};if(!P.ranking.length)return d;
   const m=new Map(d.ranking.map(x=>[nz(x.s),x]));P.ranking.forEach(x=>{const k=nz(x.s),y=m.get(k);if(y)y.n+=x.n;else{const z=Object.assign({},x);d.ranking.push(z);m.set(k,z)}});
   d.ranking.sort((a,b)=>b.n-a.n);d.posts=d.posts.concat(P.posts.map(p=>Object.assign({},p,{date:YEAR+"年（当時の推薦）"})));return d});
-const gsLive=gsInit;
-gsInit=function(){gsLive();const P=DATA._past||{names:[],songs:[]};if(!P.songs.length||!$("gs")||$("pastres"))return;
-  $("gs").previousElementSibling.insertAdjacentHTML("beforebegin",'<h2 class="sec">'+YEAR+'年の採点結果（確定）</h2><div id="pastres"></div>');const g=$("pastres");
-  const WK={};["winter","spring","summer","autumn"].forEach(k=>(DATA[k+YEAR]||[]).forEach(m=>m.s.forEach(z=>{const n=nz(String(z[1]).replace(/【[^】]*】/g,""));if(!WK[n])WK[n]=m.t.replace(/^【映画】/,"")})));
-  const me=NAME.trim(),L=P.songs.map(x=>({se:x.se,s:x.s,w:WK[nz(x.s)]||"",a:x.a,b:x.b,av:x.av,n:x.n,v:me in x.sc?x.sc[me]:""}));const ai=L.map(x=>x.se).lastIndexOf("秋"),rk=ai>=0?ai:L.length-1;
-  g.innerHTML='<p class="lead">'+YEAR+'年の採点結果です（採点者 '+P.names.length+'人：'+P.names.map(esc).join("、")+'）。'+(P.names.includes(me)?esc(me)+' さんの点を表示しています。':'')+'</p>'+
-   '<ol class="vt">'+L.map((x,i)=>(i===0||L[i-1].se!==x.se?`</ol><h3 class="vse">${esc(x.se)}</h3><ol class="vt">`:"")+`<li class="${x.v!==""?"on":""}">${gsT(x)}<span class="rkc">平均 ${x.av==null?"-":(+x.av).toFixed(2)}${x.v!==""?"・あなた "+x.v:""}</span></li>`+(i===rk?'</ol>'+gsRank(L)+'<ol class="vt">':"")).join("")+'</ol>'};
 </script>
