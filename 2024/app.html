@@ -366,7 +366,8 @@ count();
 </html>
 <script>
 const loadRecsLive=loadRecs;  // その年の当時の推薦（DATA._recs）＋ページから新しく送られた推薦
-loadRecs=()=>loadRecsLive().catch(()=>({updated:"-",ranking:[],posts:[]})).then(d=>{const P=DATA._recs||{ranking:[],posts:[]};if(!P.ranking.length)return d;
+loadRecs=()=>loadRecsLive().catch(()=>({updated:"-",ranking:[],posts:[]})).then(d=>{const P=DATA._recs||{ranking:[],posts:[]};if(!P.ranking.length||d.posts.some(p=>p.name==="当時の推薦"))return d;  // シートに当時の推薦が入っていれば二重にしない
+ 
   const m=new Map(d.ranking.map(x=>[nz(x.s),x]));P.ranking.forEach(x=>{const k=nz(x.s),y=m.get(k);if(y)y.n+=x.n;else{const z=Object.assign({},x);d.ranking.push(z);m.set(k,z)}});
   d.ranking.sort((a,b)=>b.n-a.n);d.posts=d.posts.concat(P.posts.map(p=>Object.assign({},p,{date:YEAR+"年（当時の推薦）"})));return d});
 </script>
