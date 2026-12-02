@@ -275,9 +275,9 @@ function addSend(ev){ev.preventDefault();const f=ev.target,m=$("addmsg"),v=k=>f.
   if(!gsName()){askName(true);return}
   const b=f.querySelector("button[type=submit]");b.disabled=true;m.textContent="送信中…";
   const body=JSON.stringify({k:SCORE_CFG.k,act:"add",y:YEAR,name:gsName(),song:{se:v("se"),work:v("work"),kind:v("kind"),title:v("title"),art:v("art"),yt:v("yt"),ep:v("ep"),memo:v("memo")}});
-  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);  // 登録後の表の作り直しは待たない
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);  // 登録後の表の作り直しは待たない
   fetch(SCORE_CFG.u,{method:"POST",headers:{"Content-Type":"text/plain"},body,signal:ac.signal}).then(r=>r.json()).then(d=>{
-    if(d.ok){m.textContent="✓ 登録しました。あなたの推薦に加わりました（みんなの推薦・採点表に数分で反映）";f.reset();if($("gsl"))gsLoad()}
+    if(d.ok){m.textContent="✓ 登録しました。あなたの推薦に加わりました（採点表には1分ほどで載ります）";f.reset();setTimeout(()=>{if($("gsl"))gsLoad()},70000)}
     else m.textContent=d.err==="dup"?"この曲はすでに登録されています":d.err==="exists"?"この曲はすでに一覧にあります":"登録できませんでした（"+(d.err||"エラー")+"）"})
    .catch(()=>{m.textContent="✓ 送信しました。あなたの推薦に加わります（みんなの推薦・採点表に数分で反映）";f.reset();setTimeout(()=>{if($("gsl"))gsLoad()},60000)})
    .finally(()=>{clearTimeout(tm);b.disabled=false})}
