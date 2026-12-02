@@ -254,7 +254,7 @@ function addInit(){const g=$("addsong");if(!g)return;if(typeof DATA!=="undefined
   <details id="adddt"><summary class="pbtn" style="display:inline-block;list-style:none">＋ 曲を追加する</summary>
   <form class="af" id="addf" novalidate>
    <label><span>季節<span class="req">必須</span></span><select name="se" required><option value="">選んでください</option>${opt(["冬","春","夏","秋"])}</select></label>
-   <label><span>作品名<span class="req">必須</span></span><input name="work" list="addwl" maxlength="100" required placeholder="例：〇〇〇〇（第2期）"><datalist id="addwl">${opt(addWorks())}</datalist></label>
+   <label><span>作品名<span class="req">必須</span></span><input name="work" list="addwl" maxlength="100" required placeholder="候補から選ぶか、候補にない作品はそのまま入力"><datalist id="addwl">${opt(addWorks())}</datalist></label>
    <label><span>種別<span class="req">必須</span></span><select name="kind" required><option value="">選んでください</option>${opt(["OP","ED","挿入歌","主題歌","劇中歌","特殊ED","その他"])}</select></label>
    <label><span>曲名<span class="req">必須</span></span><input name="title" maxlength="100" required></label>
    <fieldset><legend>わかれば入れてください</legend>
