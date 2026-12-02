@@ -274,7 +274,7 @@ function addMineShow(L){const g=$("addmine");if(!g)return;
     addPost({act:"del",title:t}).then(d=>{if(d.ok){addMineShow(d.list);$("addmsg").textContent="✓ 「"+t+"」を取り消しました（採点表には1分ほどで反映）";setTimeout(()=>{if($("gsl"))gsLoad()},70000)}else{b.disabled=false;b.textContent="取り消す";$("addmsg").textContent="取り消せませんでした（"+(d.err||"エラー")+"）"}})
      .catch(()=>{b.disabled=false;b.textContent="取り消す";$("addmsg").textContent="通信できませんでした。もう一度押してください"})}))}
 function addMine(){const g=$("addmine");if(!g)return;if(!gsName()){g.innerHTML='<p class="none">名前を入れると、自分が追加した曲が出ます。</p>';return}
-  addPost({act:"mine"}).then(d=>addMineShow(d.ok?d.list:[])).catch(()=>{g.innerHTML='<p class="none">読み込めませんでした。</p>'})}
+  addPost({act:"mine"}).then(d=>{if(d.ok)addMineShow(d.list);else g.innerHTML='<p class="none">読み込めませんでした。ページを再読み込みしてください。</p>'}).catch(()=>{g.innerHTML='<p class="none">読み込めませんでした。</p>'})}
 function addSend(ev){ev.preventDefault();const f=ev.target,m=$("addmsg"),v=k=>f.elements[k].value.trim();
   f.querySelectorAll(".err").forEach(x=>x.remove());f.querySelectorAll("[aria-invalid]").forEach(x=>x.removeAttribute("aria-invalid"));
   const bad=(k,msg)=>{const el=f.elements[k];el.setAttribute("aria-invalid","true");el.insertAdjacentHTML("afterend",`<span class="err">${msg}</span>`);return 1};
