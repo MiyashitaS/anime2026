@@ -172,8 +172,9 @@ window.addEventListener("hashchange",route);
 const ORD={"冬":0,"春":1,"夏":2,"秋":3};
 const active=()=>list().filter(x=>!x.off);
 const list=()=>Object.entries(picks).map(([id,v])=>({id,...v})).sort((a,b)=>((ORD[a.q[0]]??9)-(ORD[b.q[0]]??9))||a.t.localeCompare(b.t,"ja"));
-function open(){$("ov").hidden=false;document.body.style.overflow="hidden"}
-function close(){$("ov").hidden=true;document.body.style.overflow="";render()}
+let OVY=0;  // 確認を開く前の位置（閉じたら戻す）
+function open(){OVY=window.scrollY;$("ov").hidden=false;document.body.style.overflow="hidden"}
+function close(){$("ov").hidden=true;document.body.style.overflow="";const y=OVY;render();window.scrollTo(0,y)}
 function showCheck(confirmClear){
   const L=list(), A=active();let h=`<h3>チェックした曲 ${A.length}曲</h3>`+(EDIT?`<p class="hint">「${esc(NAME)}」さんの推薦を読み込みました。チェックを付け外しして送信すると、前の推薦と置き換わります（全部外して送ると推薦の取り消し）。曲を足すときは各季節のページでチェックしてください。</p>`:"");
   h+=L.length?`<p class="hint">チェックを外した曲も一覧に残るので、もう一度チェックすれば元に戻せます。送信されるのはチェックが付いている曲だけです。</p><ul class="pk">${L.map(x=>`<li class="${x.off?"off":""}"><label><input type="checkbox" data-tg="${esc(x.id)}" ${x.off?"":"checked"}> ${esc(x.s)}</label></li>`).join("")}</ul>`:`<p class="none">まだチェックした曲はありません。各季節のページで曲にチェックを付けてください。</p>`;
