@@ -300,7 +300,7 @@ function gsLoad(){const nm=gsName(),m=$("gsmsg");if(!nm){m.textContent="名前�
   m.textContent="読み込み中…";
   fetch(GS_CSV+"&_="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const R=parseCSV(t),c=(R[0]||[]).indexOf(nm,12);GSV={};
     const L=R.slice(3).filter(r=>r[5]).map(r=>({se:r[2]||"その他",s:r[5],v:c>=12?(r[c]||""):"",w:r[3]||"",a:+r[0]||0,b:+r[1]||0,av:r[7],n:r[9]}));
-    if(SFX&&L.length){const W=seMap();if(L.filter(x=>nz(String(x.s).replace(/【[^】]*】/g,"")) in W).length<L.length/2)L.length=0}L.forEach(x=>{if(x.v!=="")GSV[x.s]=x.v});
+    if(SFX&&L.length){const W=seMap();if(L.filter(x=>nz(String(x.s).replace(/【[^】]*】/g,"")) in W).length<L.length/2)L.length=0}L.forEach(x=>{const q=GSP[x.s];if(q){if(String(q.v)===String(x.v)){delete GSP[x.s]}else x.v=String(q.v)}if(x.v!=="")GSV[x.s]=x.v});gsPsave();
     const p2=x=>String(x).padStart(2,"0"),nw=new Date();m.textContent=L.length+"曲・スプレッドシートの内容（"+p2(nw.getHours())+":"+p2(nw.getMinutes())+" 時点）";GSD=false;
     const ai=L.map(x=>x.se).lastIndexOf("秋"),rkAt=ai>=0?ai:L.length-1;
     $("gsl").innerHTML=L.length?'<ol class="vt">'+L.map((x,i)=>(i===0||L[i-1].se!==x.se?`</ol><h3 class="vse">${esc(x.se)}</h3><ol class="vt">`:"")+`<li class="${x.v!==""?"on":""}">${gsT(x)}<select data-gs="${esc(x.s)}"><option value="">未採点</option>${[10,9,8,7,6,5,4,3,2,1,0].map(n=>`<option${String(n)===String(x.v)?" selected":""}>${n}</option>`).join("")}</select></li>`+(i===rkAt?'</ol>'+gsRank(L)+'<ol class="vt">':"")).join("")+'</ol>':'<p class="none">採点表にまだ曲がありません。</p>';
@@ -315,7 +315,12 @@ function gsRank(L){const f=x=>x?(Math.round(+x*100)/100).toFixed(2):"-",row=(k,x
   return '<h2 class="sec">ランキング（採点表より）</h2>'+(se||all.length?se+(all.length?'<h3 class="vse">全体 TOP10</h3><ol class="rk">'+all.map(x=>row(x.a,x)).join("")+'</ol>':""):'<p class="none">まだ採点がありません。</p>')}
 let GSQ=Promise.resolve(),GSN=0;
 function gsPut(t,v){const m=$("gsmsg");GSN++;GSD=true;m.textContent="保存中…";
-  GSQ=GSQ.then(()=>fetch(SCORE_CFG.u,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({k:SCORE_CFG.k,y:YEAR,name:gsName(),sc:{[t]:v}})}).then(()=>true,()=>false)).then(ok=>{GSN--;if(!ok){m.textContent="保存できませんでした。通信を確認してください";return}if(!GSN){GSD=false;m.textContent="✓ 保存しました"}})}
+  GSP[t]={v,ts:Date.now()};gsPsave();
+  const send=()=>fetch(SCORE_CFG.u,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({k:SCORE_CFG.k,y:YEAR,name:gsName(),sc:{[t]:v}})}).then(r=>r.json()).then(d=>!!d.ok,()=>null);
+  GSQ=GSQ.then(()=>send().then(ok=>ok===false?new Promise(r=>setTimeout(r,3000)).then(send):ok)).then(ok=>{GSN--;if(ok===false){m.textContent="保存できませんでした。もう一度選んでください";delete GSP[t];gsPsave();return}if(!GSN){GSD=false;m.textContent="✓ 保存しました"}})}
+// 送った点数はスプレッドシートに入るまでページ側でも覚えておく（表の作り直し中に「未採点」に戻って見えないように）
+let GSP={};try{GSP=JSON.parse(localStorage.getItem("anime2026_gsp"+SFX)||"{}")||{}}catch(e){GSP={}}
+function gsPsave(){const now=Date.now();Object.keys(GSP).forEach(k=>{if(now-GSP[k].ts>1800000)delete GSP[k]});try{localStorage.setItem("anime2026_gsp"+SFX,JSON.stringify(GSP))}catch(e){}}
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.gs!=null){e.target.closest("li").className=e.target.value!==""?"on":"";gsPut(e.target.dataset.gs,e.target.value)}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!GSD&&$("gsl")&&SCORE_CFG.u)gsLoad()});setInterval(()=>{if(!document.hidden&&!GSD&&$("gsl")&&SCORE_CFG.u)gsLoad()},60000);
 
