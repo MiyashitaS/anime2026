@@ -78,7 +78,12 @@ a.pbtn{display:inline-block;text-decoration:none}
 .rk{list-style:none;padding:0;margin:0;display:grid;gap:6px}.rk li{display:flex;gap:10px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}.rkn{font-weight:700;color:var(--acc);min-width:2.2em;font-variant-numeric:tabular-nums}.rkc{margin-left:auto;font-size:12px;color:var(--sub);white-space:nowrap}.rkt{min-width:0;overflow-wrap:anywhere}
 h2.sec{font-family:var(--display);font-weight:400;font-size:18px;margin:20px 0 10px}
 .hst.done{color:var(--s-summer)}.hst.doing{color:var(--s-autumn)}.hst.cancel{color:var(--sub);text-decoration:line-through}.hlab{font-size:12px;color:var(--sub);margin-top:6px}
-#nmgate{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}.nmbox{background:#fff;color:#202124;border-radius:12px;padding:20px;max-width:360px;width:100%}.nmbox input{width:100%;font:inherit;padding:8px;margin:8px 0}.nmv{font-weight:700}.nml .nmchg{margin-left:8px;padding:2px 10px}#me .nmv{font-weight:700}.gsw{color:var(--sub);font-size:12px}.gsy{display:inline-block;background:#f00;color:#fff;border-radius:5px;font-size:10px;line-height:1;padding:3px 6px;text-decoration:none;vertical-align:1px}.gss{font-size:12px;color:#5f6368;min-width:4.5em}#gsmsg{margin-left:8px}#gs .nml{margin-right:8px}.vt{list-style:none;padding:0;margin:0;display:grid;gap:6px}.vt li{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px}.vt select{font:inherit;margin-left:auto;padding:4px 6px;border-radius:6px}.vt .on{border-color:var(--pick)}
+#nmgate{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}.nmbox{background:#fff;color:#202124;border-radius:12px;padding:20px;max-width:360px;width:100%}.nmbox input{width:100%;font:inherit;padding:8px;margin:8px 0}
+.af{display:grid;gap:10px;margin:4px 0 8px}.af label{display:grid;gap:4px;font-size:13px;font-weight:700}
+.af input,.af select{box-sizing:border-box;font:inherit;font-weight:400;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:100%}
+.af .req,.af .opt{font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;margin-left:6px}.af .req{background:var(--pick);color:var(--pickfg)}.af .opt{background:var(--chip);color:var(--sub)}
+.af fieldset{border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:10px;margin:0}.af legend{font-size:12px;color:var(--sub);padding:0 4px}
+.af .err{color:#c62828;font-size:12px;font-weight:400}.af input[aria-invalid=true]{border-color:#c62828}.nmv{font-weight:700}.nml .nmchg{margin-left:8px;padding:2px 10px}#me .nmv{font-weight:700}.gsw{color:var(--sub);font-size:12px}.gsy{display:inline-block;background:#f00;color:#fff;border-radius:5px;font-size:10px;line-height:1;padding:3px 6px;text-decoration:none;vertical-align:1px}.gss{font-size:12px;color:#5f6368;min-width:4.5em}#gsmsg{margin-left:8px}#gs .nml{margin-right:8px}.vt{list-style:none;padding:0;margin:0;display:grid;gap:6px}.vt li{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px}.vt select{font:inherit;margin-left:auto;padding:4px 6px;border-radius:6px}.vt .on{border-color:var(--pick)}
 #yearnav{max-width:980px;margin:40px auto 24px;padding:14px 16px;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;color:var(--sub);font-size:13px}#yearnav a{color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:4px 14px;text-decoration:none}#yearnav a:hover{color:var(--pick);border-color:var(--pick)}#yearnav b{color:var(--ink)}
 .off{font-size:12px;font-weight:700;color:var(--sub);text-decoration:none;margin-left:auto;white-space:nowrap}.off:hover{color:var(--pick)}
 h3.vse{font-size:14px;margin:14px 0 6px;color:var(--acc)}
@@ -238,6 +243,49 @@ const SCORE_CFG={u:"",k:""};
 const GS_CSV="https://docs.google.com/spreadsheets/d/1RusP4cVut8MQb7BgGchESjuMcrM8G_0fmGorYyosMvA/gviz/tq?tqx=out:csv&headers=1&sheet="+encodeURIComponent("採点"+SFX);
 let GSV={},GSD=false;
 const gsName=()=>NAME.trim();
+// 一覧にない曲の追加（スプレッドシートの「追加曲」タブに入り、採点表にも載る）
+const ADD_CSV=()=>"https://docs.google.com/spreadsheets/d/1RusP4cVut8MQb7BgGchESjuMcrM8G_0fmGorYyosMvA/gviz/tq?tqx=out:csv&headers=1&sheet="+encodeURIComponent("追加曲"+SFX);
+function addWorks(){const s=new Set();["winter","spring","summer","autumn"].forEach(k=>(DATA&&DATA[k+YEAR]||[]).forEach(m=>s.add(String(m.t).replace(/^【映画】/,""))));return[...s].sort()}
+function addFind(t){const n=nz(t);let hit=null;["winter","spring","summer","autumn"].forEach(k=>(DATA&&DATA[k+YEAR]||[]).forEach(m=>m.s.forEach(s=>{if(!hit&&nz(String(s[1]).replace(/【[^】]*】/g,""))===n)hit=m.t})));return hit}
+function addInit(){const g=$("addsong");if(!g)return;if(typeof DATA!=="undefined"&&DATA&&DATA._score)Object.assign(SCORE_CFG,DATA._score);
+  if(!SCORE_CFG.u){g.innerHTML='<p class="none">準備中です。</p>';return}
+  const opt=a=>a.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
+  g.innerHTML=`<p class="lead">ページの一覧にない曲を登録できます。登録した曲は採点表（${YEAR}年）に載り、みんなが採点できるようになります。<span class="req" style="font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;background:var(--pick);color:var(--pickfg)">必須</span> の項目は必ず入れてください。</p>
+  <details id="adddt"><summary class="pbtn" style="display:inline-block;list-style:none">＋ 曲を追加する</summary>
+  <form class="af" id="addf" novalidate>
+   <label><span>季節<span class="req">必須</span></span><select name="se" required><option value="">選んでください</option>${opt(["冬","春","夏","秋"])}</select></label>
+   <label><span>作品名<span class="req">必須</span></span><input name="work" list="addwl" maxlength="100" required placeholder="例：〇〇〇〇（第2期）"><datalist id="addwl">${opt(addWorks())}</datalist></label>
+   <label><span>種別<span class="req">必須</span></span><select name="kind" required><option value="">選んでください</option>${opt(["OP","ED","挿入歌","主題歌","劇中歌","特殊ED","その他"])}</select></label>
+   <label><span>曲名<span class="req">必須</span></span><input name="title" maxlength="100" required></label>
+   <fieldset><legend>わかれば入れてください</legend>
+    <label><span>アーティスト<span class="opt">任意</span></span><input name="art" maxlength="100" placeholder="例：〇〇（CV：〇〇）"></label>
+    <label><span>YouTube のURL<span class="opt">任意</span></span><input name="yt" type="url" maxlength="200" placeholder="https://www.youtube.com/watch?v=…"></label>
+    <label><span>使われた話数<span class="opt">任意</span></span><input name="ep" maxlength="30" placeholder="例：第3話、第1〜6話"></label>
+    <label><span>メモ<span class="opt">任意</span></span><input name="memo" maxlength="200" placeholder="例：配信版のみ、カバー曲など"></label>
+   </fieldset>
+   <div class="act"><button class="pbtn main" type="submit">登録する</button><span class="none" id="addmsg" role="status"></span></div>
+  </form></details><h3 class="hlab">追加された曲</h3><div id="addl"><p class="none">読み込み中…</p></div>`;
+  $("addf").addEventListener("submit",addSend);addList()}
+function addList(){fetch(ADD_CSV()+"&_="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const R=parseCSV(t);
+  if(!R.length||R[0][5]!=="曲名"){$("addl").innerHTML='<p class="none">まだ追加された曲はありません。</p>';return}
+  const L=R.slice(1).filter(r=>r[5]);
+  $("addl").innerHTML=L.length?'<ol class="rk">'+L.map(r=>`<li><span class="rkt">${esc(r[5])}<span class="rkc"> ${esc(r[2])}・${esc(r[3])}・${esc(r[4])}${r[6]?"／"+esc(r[6]):""}</span>${/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(r[7]||"")?` <a href="${esc(r[7])}" target="_blank" rel="noopener">▶</a>`:""}</span><span class="rkc">${esc(r[1])} さん</span></li>`).join("")+'</ol>':'<p class="none">まだ追加された曲はありません。</p>'})
+  .catch(()=>{$("addl").innerHTML='<p class="none">読み込めませんでした。</p>'})}
+function addSend(ev){ev.preventDefault();const f=ev.target,m=$("addmsg"),v=k=>f.elements[k].value.trim();
+  f.querySelectorAll(".err").forEach(x=>x.remove());f.querySelectorAll("[aria-invalid]").forEach(x=>x.removeAttribute("aria-invalid"));
+  const bad=(k,msg)=>{const el=f.elements[k];el.setAttribute("aria-invalid","true");el.insertAdjacentHTML("afterend",`<span class="err">${msg}</span>`);return 1};
+  let n=0;if(!v("se"))n+=bad("se","季節を選んでください");if(!v("work"))n+=bad("work","作品名を入れてください");if(!v("kind"))n+=bad("kind","種別を選んでください");if(!v("title"))n+=bad("title","曲名を入れてください");
+  if(v("yt")&&!/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(v("yt")))n+=bad("yt","YouTube のURLを入れてください");
+  const ex=v("title")&&addFind(v("title"));if(ex)n+=bad("title","この曲はすでに一覧にあります（"+esc(ex)+"）");
+  if(n){m.textContent="";return}
+  if(!gsName()){askName(true);return}
+  const b=f.querySelector("button[type=submit]");b.disabled=true;m.textContent="送信中…";
+  const body=JSON.stringify({k:SCORE_CFG.k,act:"add",y:YEAR,name:gsName(),song:{se:v("se"),work:v("work"),kind:v("kind"),title:v("title"),art:v("art"),yt:v("yt"),ep:v("ep"),memo:v("memo")}});
+  fetch(SCORE_CFG.u,{method:"POST",headers:{"Content-Type":"text/plain"},body}).then(r=>r.json()).then(d=>{
+    if(d.ok){m.textContent="✓ 登録しました。採点表に入りました";f.reset();addList();if($("gsl"))gsLoad()}
+    else m.textContent=d.err==="dup"?"この曲はすでに登録されています":d.err==="exists"?"この曲はすでに一覧にあります":"登録できませんでした（"+(d.err||"エラー")+"）"})
+   .catch(()=>{m.textContent="送信しました。反映まで少しお待ちください";f.reset();setTimeout(()=>{addList();if($("gsl"))gsLoad()},8000)})
+   .finally(()=>{b.disabled=false})}
 function gsInit(){const g=$("gs");if(!g)return;if(typeof DATA!=="undefined"&&DATA&&DATA._score)Object.assign(SCORE_CFG,DATA._score);
   if(!SCORE_CFG.u){g.innerHTML='<p class="none">準備中です。今はスプレッドシートに直接入力してください。</p>';return}
   g.innerHTML='<p class="lead">採点表の曲を、表と同じ順番で採点できます。点を選ぶとすぐにあなたの列に保存されます。</p><span id="gsmsg" class="hst"></span><div id="gsl"></div>';
@@ -296,11 +344,11 @@ function renderRecs(){
   const SH="https://docs.google.com/spreadsheets/d/1RusP4cVut8MQb7BgGchESjuMcrM8G_0fmGorYyosMvA/edit";
   $("main").innerHTML=`<p class="lead">みんなが「推薦する曲」として送った曲の一覧です。「✓ 確認」から送信すると、ここに追加されます（反映まで最大5分ほど。ページを開き直すと最新になります）。同じ名前で送り直すと前の推薦と置き換わります。自分の推薦を直すときは名前の横の「この推薦を修正」を押してください。</p><p class="lead" id="upd"></p>
   <div class="act"><a class="pbtn main" href="${SH}" target="_blank" rel="noopener">採点表（スプレッドシート）を開く</a></div>
-  <h2 class="sec">サイトで採点</h2><div id="gs"></div><h2 class="sec">推薦の多い曲</h2><div id="rk"><p class="none">読み込み中…</p></div><h2 class="sec">みんなの推薦</h2><div class="hist" id="rp"></div>`;
+  <h2 class="sec">サイトで採点</h2><div id="gs"></div><h2 class="sec">一覧にない曲を追加</h2><div id="addsong"></div><h2 class="sec">推薦の多い曲</h2><div id="rk"><p class="none">読み込み中…</p></div><h2 class="sec">みんなの推薦</h2><div class="hist" id="rp"></div>`;
   loadRecs().then(d=>{
     if(d.updated)$("upd").textContent="最終更新："+d.updated;
     $("rk").innerHTML=d.ranking.length?bySe(d.ranking,g=>'<ol class="rk">'+g.map(x=>`<li><span class="rkn">${g.filter(y=>y.n>x.n).length+1}</span><span class="rkt">${esc(x.s)}</span><span class="rkc">${x.n}人・全体${d.ranking.filter(y=>y.n>x.n).length+1}位</span></li>`).join("")+'</ol>'):'<p class="none">まだ推薦はありません。</p>';
-    gsInit();
+    gsInit();addInit();
     RP=d.posts;$("rp").innerHTML=d.posts.map(p=>`<article class="hitem"><div class="hhd"><span class="hno">${esc(p.name)}</span><span class="date">${esc(p.date)}</span><span class="hst">${p.songs.length}曲</span>${p.name===NAME?`<button class="pbtn edrec" type="button" data-nm="${esc(p.name)}">この推薦を修正</button>`:""}</div><p>${p.songs.map(esc).join("　/　")}</p></article>`).join("");
   }).catch(()=>{$("rk").innerHTML='<p class="none">まだ推薦はありません。</p>'});
   window.scrollTo(0,0);
