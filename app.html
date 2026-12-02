@@ -311,8 +311,8 @@ function gsYt(s){if(!GSY){GSY={};["winter","spring","summer","autumn"].forEach(k
 const gsT=x=>`<span class="rkt">${esc(x.s)}<span class="gsw">${x.w?" | "+esc(x.w)+" | ":" "}</span><a class="gsy" href="${esc(gsYt(x.s))}" target="_blank" rel="noopener" title="YouTube">▶</a></span>`;
 function gsRank(L){const f=x=>x?(Math.round(+x*100)/100).toFixed(2):"-",row=(k,x)=>`<li><span class="rkn">${k}</span>${gsT(x)}<span class="rkc">平均 ${f(x.av)}・${x.n||0}人</span></li>`;
   const se=["冬","春","夏","秋"].map(s=>{const g=L.filter(x=>x.se===s&&x.b>0&&x.b<=3).sort((p,q)=>p.b-q.b);return g.length?`<h3 class="vse">${s} TOP3</h3><ol class="rk">`+g.map(x=>row(x.b,x)).join("")+'</ol>':""}).join("");
-  const all=L.filter(x=>x.a>0&&x.a<=10).sort((p,q)=>p.a-q.a);
-  return '<h2 class="sec">ランキング（採点表より）</h2>'+(se||all.length?se+(all.length?'<h3 class="vse">全体 TOP10</h3><ol class="rk">'+all.map(x=>row(x.a,x)).join("")+'</ol>':""):'<p class="none">まだ採点がありません。</p>')}
+  const all=L.filter(x=>x.a>0&&x.a<=50).sort((p,q)=>p.a-q.a);
+  return '<h2 class="sec">ランキング（採点表より）</h2>'+(se||all.length?se+(all.length?'<h3 class="vse">全体 TOP50</h3><ol class="rk">'+all.map(x=>row(x.a,x)).join("")+'</ol>':""):'<p class="none">まだ採点がありません。</p>')}
 let GSQ=Promise.resolve(),GSN=0;
 function gsPut(t,v){const m=$("gsmsg");GSN++;GSD=true;m.textContent="保存中…";
   GSP[t]={v,ts:Date.now()};gsPsave();
