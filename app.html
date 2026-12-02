@@ -334,7 +334,7 @@ function loadRecs(){return fetch(RECS_SHEET+"&_="+Date.now(),{cache:"no-store"})
   ranking.sort((a,b)=>b.n-a.n);
   return {updated:(upd||"-")+"（スプレッドシートから直接読み込み）",ranking,posts:[...by].map(([name,songs])=>({date:"",name,songs}))}}).catch(()=>loadRecsCSV())}
 function loadRecsCSV(){return fetch(RESP_CSV+"&_="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{
-  const rows=parseCSV(t).slice(1);let posts=[];
+  const tk=x=>tsk(x||"").map(n=>String(n).padStart(4,"0")).join("");const rows=parseCSV(t).slice(1).sort((a,b)=>tk(a[0])<tk(b[0])?-1:tk(a[0])>tk(b[0])?1:0);let posts=[];  // 日時の順
   rows.forEach(r=>{if(r.length<2||!later(tsk(r[0]),RECS_CUTOFF))return;let L=r[1].replace(/\r/g,"").split("\n").map(x=>x.trim());let name="匿名";
     if(L[0]&&L[0].startsWith("名前：")){name=L[0].slice(3).trim()||"匿名";L=L.slice(1)}let y="2026";if(L[0]&&L[0].startsWith("年：")){y=L[0].slice(2).trim();L=L.slice(1)}if(y!==String(YEAR))return;
     if(!["【推薦する曲】","【好きな曲】","【チェックした曲】"].includes(L[0])||RECS_EXCLUDE.includes(name))return;
