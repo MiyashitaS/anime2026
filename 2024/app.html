@@ -92,6 +92,7 @@ h3.vse{font-size:14px;margin:14px 0 6px;color:var(--acc)}
 @media (max-width:560px){.card{grid-template-columns:88px minmax(0,1fr);gap:12px}.art,.noart{width:88px}#season{font-size:17px}}
 @media (prefers-reduced-motion:no-preference){.song{transition:background .15s}}
 .gsdt>summary{cursor:pointer;list-style:none}.gsdt>summary::-webkit-details-marker{display:none}.gsdt>summary::before{content:"▶ ";font-size:.8em}.gsdt[open]>summary::before{content:"▼ "}
+.fold{cursor:pointer;user-select:none}.fold::before{content:"▼ ";font-size:.75em;opacity:.7}.fold.folded::before{content:"▶ "}
 #gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}#gate form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 24px;text-align:center;max-width:340px;width:100%}#gate h1{font-family:var(--display);font-weight:400;font-size:22px;margin:0 0 8px}#gate p{color:var(--sub);font-size:13px;margin:0 0 14px}#gate input{font:inherit;font-size:22px;letter-spacing:.3em;text-align:center;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin-bottom:14px;background:var(--bg);color:var(--fg)}#gate .gm{color:var(--pick);margin:12px 0 0;min-height:1em}
 </style>
 
@@ -317,7 +318,7 @@ document.addEventListener("toggle",e=>{const d=e.target;if(d.classList&&d.classL
 function gsRank(L){const f=x=>x?(Math.round(+x*100)/100).toFixed(2):"-",row=(k,x)=>`<li><span class="rkn">${k}</span>${gsT(x)}<span class="rkc">平均 ${f(x.av)}・${x.n||0}人</span></li>`;
   const se=["冬","春","夏","秋"].map(s=>{const g=L.filter(x=>x.se===s&&x.b>0&&x.b<=10).sort((p,q)=>p.b-q.b);return g.length?gsDt("se"+s,`${s} TOP10`,'<ol class="rk">'+g.map(x=>row(x.b,x)).join("")+'</ol>'):""}).join("");
   const all=L.filter(x=>x.a>0&&x.a<=50).sort((p,q)=>p.a-q.a);
-  return '<h2 class="sec">ランキング（採点表より）</h2>'+(se||all.length?se+(all.length?gsDt("all","全体 TOP50",'<ol class="rk">'+all.map(x=>row(x.a,x)).join("")+'</ol>'):""):'<p class="none">まだ採点がありません。</p>')}
+  return '<h2 class="sec">ランキング（採点表より）</h2><div>'+(se||all.length?se+(all.length?gsDt("all","全体 TOP50",'<ol class="rk">'+all.map(x=>row(x.a,x)).join("")+'</ol>'):""):'<p class="none">まだ採点がありません。</p>')+'</div>'}
 let GSQ=Promise.resolve(),GSN=0;
 function gsPut(t,v){const m=$("gsmsg");GSN++;GSD=true;m.textContent="保存中…";
   GSP[t]={v,ts:Date.now()};gsPsave();
@@ -425,6 +426,15 @@ function showGate(msg){if($("gate"))return;const g=document.createElement("div")
  $("gf").onsubmit=e=>{e.preventDefault();$("gm").textContent="確認中…";unlock($("gp").value.trim()).catch(()=>{$("gm").textContent="パスワードが違います";$("gp").select()})};setTimeout(()=>$("gp").focus(),50)}
 (()=>{let s="";try{s=localStorage.getItem(PWK)||""}catch(e){}if(s)unlock(s).catch(()=>showGate());else showGate()})();
 count();
+
+// 見出し（h2.sec・h3.vse）を押すと、その下を閉じる／開く。閉じた状態は覚えておく
+(()=>{let C={};try{C=JSON.parse(localStorage.getItem("anime2026_fold")||"{}")||{}}catch(e){C={}}
+  const key=h=>(location.hash||"#")+"|"+h.textContent.replace(/^[▶▼]\s*/,"").trim();
+  const apply=h=>{if(h.closest("summary")||!h.nextElementSibling)return;h.classList.add("fold");const c=!!C[key(h)];h.classList.toggle("folded",c);h.nextElementSibling.hidden=c};
+  const scan=r=>{(r.querySelectorAll?r:document).querySelectorAll("h2.sec,h3.vse").forEach(apply)};
+  document.addEventListener("click",e=>{const h=e.target.closest&&e.target.closest("h2.sec.fold,h3.vse.fold");if(!h||e.target.closest("a,button,select,input"))return;
+    const k=key(h);C[k]=!C[k];if(!C[k])delete C[k];try{localStorage.setItem("anime2026_fold",JSON.stringify(C))}catch(x){}apply(h)});
+  new MutationObserver(()=>scan(document)).observe(document.body,{childList:true,subtree:true});scan(document)})();
 </script>
 
 </html>
