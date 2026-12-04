@@ -306,10 +306,10 @@ const tabGo=(h,f)=>{if(!$("ov").hidden){$("ov").hidden=true;document.body.style.
 function tabHead(t){document.body.className="spring";$("season").innerHTML=YEAR+" <span>"+t+"</span>";$("prev").disabled=true;$("next").disabled=false;$("next").textContent="冬 ▶";window.scrollTo(0,0)}
 // 採点タブ：採点表の曲をサイトで採点
 function renderScore(){tabHead("採点");
-  $("main").innerHTML=`<h2 class="sec">サイトで採点</h2><div id="gs"></div>`;gsInit()}
+  $("main").innerHTML=`<p class="lead"><a href="https://docs.google.com/spreadsheets/d/1RusP4cVut8MQb7BgGchESjuMcrM8G_0fmGorYyosMvA/edit" target="_blank" rel="noopener">📊 採点スプレッドシートを開く</a></p><h2 class="sec">サイトで採点</h2><div id="gs"></div>`;gsInit()}
 // ランキングタブ：採点表の順位（季節ごと TOP10・全体 TOP50）
 function renderRank(){tabHead("ランキング");
-  $("main").innerHTML='<p class="lead" id="rkmsg">読み込み中…</p><div id="rkall"></div>';
+  $("main").innerHTML='<p class="lead"><a href="https://docs.google.com/spreadsheets/d/1RusP4cVut8MQb7BgGchESjuMcrM8G_0fmGorYyosMvA/edit" target="_blank" rel="noopener">📊 採点スプレッドシートを開く</a></p><p class="lead" id="rkmsg">読み込み中…</p><div id="rkall"></div>';
   fetch(GS_CSV+"&_="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const L=gsRows(parseCSV(t),-1),p2=x=>String(x).padStart(2,"0"),nw=new Date();
     $("rkmsg").textContent="採点表の内容（"+p2(nw.getHours())+":"+p2(nw.getMinutes())+" 時点）";$("rkall").innerHTML=gsRank(L)}).catch(()=>{$("rkmsg").textContent="読み込めませんでした"})}
 function gsLoad(){const nm=gsName(),m=$("gsmsg");if(!nm){m.textContent="名前を入れてください";return}
