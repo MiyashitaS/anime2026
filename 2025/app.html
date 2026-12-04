@@ -76,6 +76,9 @@ a.pbtn{display:inline-block;text-decoration:none}
 .hist{display:grid;gap:12px}.hitem{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
 .hhd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;margin-bottom:6px}.hno{font-weight:700}.hst{font-size:12px;font-weight:700;border-radius:4px;padding:0 6px;background:var(--chip)}
 .rk{list-style:none;padding:0;margin:0;display:grid;gap:6px}.rk li{display:flex;gap:10px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}.rkn{font-weight:700;color:var(--acc);min-width:2.2em;font-variant-numeric:tabular-nums}.rkc{margin-left:auto;font-size:12px;color:var(--sub);white-space:nowrap}.rkt{min-width:0;overflow-wrap:anywhere}
+.rk li.rkse{border-left:6px solid var(--sc);background:color-mix(in srgb,var(--sc) 9%,var(--card))}
+.rkse .rkn{color:var(--sc)}
+.rktag{flex:none;font-size:11px;font-weight:700;color:#fff;background:var(--sc);border-radius:4px;padding:1px 6px}
 h2.sec{font-family:var(--display);font-weight:400;font-size:18px;margin:20px 0 10px}
 .hst.done{color:var(--s-summer)}.hst.doing{color:var(--s-autumn)}.hst.cancel{color:var(--sub);text-decoration:line-through}.hlab{font-size:12px;color:var(--sub);margin-top:6px}
 #nmgate{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}.nmbox{background:#fff;color:#202124;border-radius:12px;padding:20px;max-width:360px;width:100%}.nmbox input{width:100%;font:inherit;padding:8px;margin:8px 0}
@@ -328,7 +331,7 @@ const gsT=x=>`<span class="rkt">${esc(x.s)}<span class="gsw">${x.w?" | "+esc(x.w
 let GSO={};try{GSO=JSON.parse(localStorage.getItem("anime2026_gso")||"{}")||{}}catch(e){GSO={}}
 const gsDt=(k,t,h)=>`<details class="gsdt" data-k="${k}"${GSO[k]===false?"":" open"}><summary class="vse">${t}</summary>${h}</details>`;
 document.addEventListener("toggle",e=>{const d=e.target;if(d.classList&&d.classList.contains("gsdt")){GSO[d.dataset.k]=d.open;try{localStorage.setItem("anime2026_gso",JSON.stringify(GSO))}catch(x){}}},true);
-function gsRank(L){const f=x=>x?(Math.round(+x*100)/100).toFixed(2):"-",row=(k,x)=>`<li><span class="rkn">${k}</span>${gsT(x)}<span class="rkc">平均 ${f(x.av)}・${x.n||0}人</span></li>`;
+function gsRank(L){const f=x=>x?(Math.round(+x*100)/100).toFixed(2):"-",SC={冬:"winter",春:"spring",夏:"summer",秋:"autumn"},row=(k,x)=>`<li class="rkse" style="--sc:var(--s-${SC[x.se]||"spring"})"><span class="rkn">${k}</span><span class="rktag">${x.se||""}</span>${gsT(x)}<span class="rkc">平均 ${f(x.av)}・${x.n||0}人</span></li>`;
   const se=["冬","春","夏","秋"].map(s=>{const g=L.filter(x=>x.se===s&&x.b>0&&x.b<=10).sort((p,q)=>p.b-q.b);return g.length?gsDt("se"+s,`${s} TOP10`,'<ol class="rk">'+g.map(x=>row(x.b,x)).join("")+'</ol>'):""}).join("");
   const all=L.filter(x=>x.a>0&&x.a<=50).sort((p,q)=>p.a-q.a);
   return '<h2 class="sec">ランキング（採点表より）</h2><div>'+(se||all.length?se+(all.length?gsDt("all","全体 TOP50",'<ol class="rk">'+all.map(x=>row(x.a,x)).join("")+'</ol>'):""):'<p class="none">まだ採点がありません。</p>')+'</div>'}
