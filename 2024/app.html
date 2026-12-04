@@ -335,11 +335,11 @@ function gsRank(L){const f=x=>x?(Math.round(+x*100)/100).toFixed(2):"-",row=(k,x
 let GSQ=Promise.resolve(),GSN=0;
 function gsPut(t,v){const m=$("gsmsg");GSN++;GSD=true;m.textContent="保存中…";
   GSP[t]={v,ts:Date.now()};gsPsave();
-  const send=()=>fetch(SCORE_CFG.u,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({k:SCORE_CFG.k,y:YEAR,name:gsName(),sc:{[t]:v}})}).then(r=>r.json()).then(d=>!!d.ok,()=>null);
-  GSQ=GSQ.then(()=>send().then(ok=>ok===false?new Promise(r=>setTimeout(r,3000)).then(send):ok)).then(ok=>{GSN--;if(ok===false){m.textContent="保存できませんでした。もう一度選んでください";delete GSP[t];gsPsave();return}if(!GSN){GSD=false;m.textContent="✓ 保存しました"}})}
+  const send=()=>fetch(SCORE_CFG.u,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({k:SCORE_CFG.k,y:YEAR,name:gsName(),sc:{[t]:v}})}).then(r=>r.json()).then(d=>d.ok?(d.queued?1:2):false,()=>null);
+  GSQ=GSQ.then(()=>send().then(ok=>ok===false?new Promise(r=>setTimeout(r,3000)).then(send):ok)).then(ok=>{GSN--;if(ok===false){m.textContent="保存できませんでした。もう一度選んでください";delete GSP[t];gsPsave();return}if(ok===2&&GSP[t]&&GSP[t].v===v){GSP[t].ttl=20000;gsPsave()}if(!GSN){GSD=false;m.textContent="✓ 保存しました"}})}
 // 送った点数はスプレッドシートに入るまでページ側でも覚えておく（表の作り直し中に「未採点」に戻って見えないように）
 let GSP={};try{GSP=JSON.parse(localStorage.getItem("anime2026_gsp"+SFX)||"{}")||{}}catch(e){GSP={}}
-function gsPsave(){const now=Date.now();Object.keys(GSP).forEach(k=>{if(now-GSP[k].ts>1800000)delete GSP[k]});try{localStorage.setItem("anime2026_gsp"+SFX,JSON.stringify(GSP))}catch(e){}}
+function gsPsave(){const now=Date.now();Object.keys(GSP).forEach(k=>{if(now-GSP[k].ts>(GSP[k].ttl||180000))delete GSP[k]});try{localStorage.setItem("anime2026_gsp"+SFX,JSON.stringify(GSP))}catch(e){}}
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.gs!=null){e.target.closest("li").className=e.target.value!==""?"on":"";gsPut(e.target.dataset.gs,e.target.value)}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!GSD&&$("gsl")&&SCORE_CFG.u)gsLoad()});setInterval(()=>{if(!document.hidden&&!GSD&&$("gsl")&&SCORE_CFG.u)gsLoad()},60000);
 
