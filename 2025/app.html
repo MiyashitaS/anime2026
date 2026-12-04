@@ -341,7 +341,7 @@ function gsPut(t,v){const m=$("gsmsg");GSN++;GSD=true;m.textContent="保存中�
 let GSP={};try{GSP=JSON.parse(localStorage.getItem("anime2026_gsp"+SFX)||"{}")||{}}catch(e){GSP={}}
 function gsPsave(){const now=Date.now();Object.keys(GSP).forEach(k=>{if(now-GSP[k].ts>(GSP[k].ttl||180000))delete GSP[k]});try{localStorage.setItem("anime2026_gsp"+SFX,JSON.stringify(GSP))}catch(e){}}
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.gs!=null){e.target.closest("li").className=e.target.value!==""?"on":"";gsPut(e.target.dataset.gs,e.target.value)}});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!GSD&&$("gsl")&&SCORE_CFG.u)gsLoad()});setInterval(()=>{if(!document.hidden&&!GSD&&$("gsl")&&SCORE_CFG.u)gsLoad()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!GSD&&$("gsl")&&SCORE_CFG.u)gsLoad()});setInterval(()=>{if(!document.hidden&&!GSD&&$("gsl")&&SCORE_CFG.u)gsLoad()},10000);
 
 const RESP_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vRXFZuu4lGe7iqhkmpOWSYRMAlEjbRog90lhSlWL-8hg80dn9qrymdhnje5Ch8RdQp2kNk_U550zRB5/pub?gid=1862795633&single=true&output=csv";
 const RECS_CUTOFF=[2026,11,26,0,3,18];const RECS_EXCLUDE=[];
